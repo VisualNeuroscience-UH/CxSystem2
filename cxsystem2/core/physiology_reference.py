@@ -996,11 +996,11 @@ class SynapseReference:
         self.output_synapse["pre_eq"] = f"""
             {self.output_synapse["receptor"]             + self.output_synapse["post_comp_name"]             + "_post"}+=wght
             apre += Apre
-            wght =- eta_ltd * apost
+            wght -= eta_ltd * apost
             """
         self.output_synapse["post_eq"] = """
             apost += Apost
-            wght =+ eta_ltp * apre
+            wght += eta_ltp * apre
             """
 
     def Vogels(self) -> None:
