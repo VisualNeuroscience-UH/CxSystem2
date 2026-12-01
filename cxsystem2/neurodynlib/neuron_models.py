@@ -716,7 +716,7 @@ class PointNeuron:
 
         imported_params = dict()
         for key, value in params_dict[neuron_name].items():
-            imported_params[key] = np.float(value) * self.parameter_units[key]
+            imported_params[key] = float(value) * self.parameter_units[key]
 
         self.neuron_parameters = imported_params
 
@@ -1138,27 +1138,29 @@ class HodgkinHuxleyNeuron(PointNeuron):
     Requires setting the following parameters: EL, gL, C, EK, ENa, gK, gNa, V_spike.
     """
 
+    area = 20000*umetre**2
     default_neuron_parameters = {
-        "EL": 10.6 * mV,
-        "gL": 0.3 * msiemens,
-        "C": 1 * ufarad,
-        "EK": -12 * mV,
-        "ENa": 115 * mV,
-        "gK": 36 * msiemens,
-        "gNa": 120 * msiemens,
+        "C" : (1*ufarad*cm**-2) * area,
+        "EL": -60.0 * mV,
+        "gL": (5e-5*siemens*cm**-2) * area,
+        "C": 100 * pfarad,
+        "EK": -90 * mV,
+        "ENa": 50 * mV,
+        "gK": (30*msiemens*cm**-2) * area,
+        "gNa": (100*msiemens*cm**-2) * area,
         "refractory_period": 2.0 * ms,
-        "V_spike": 60 * mV,
+        "V_spike": -60 * mV,
     }
 
     neuron_model_defns = {
         "I_NEURON_MODEL": "gL*(EL-vm) + gNa*m**3*h*(ENa-vm) + gK*n**4*(EK-vm)",
         "NEURON_MODEL_EQS": """
-        alphah = .07*exp(-.05*vm/mV)/ms : Hz
-        alpham = .1*(25*mV-vm)/(exp(2.5-.1*vm/mV)-1)/mV/ms : Hz
-        alphan = .01*(10*mV-vm)/(exp(1-.1*vm/mV)-1)/mV/ms : Hz
-        betah = 1./(1+exp(3.-.1*vm/mV))/ms : Hz
-        betam = 4*exp(-.0556*vm/mV)/ms : Hz
-        betan = .125*exp(-.0125*vm/mV)/ms : Hz
+        alpham = 0.32*(mV**-1)*4*mV/exprel((13*mV-vm+V_spike)/(4*mV))/ms : Hz
+        betam = 0.28*(mV**-1)*5*mV/exprel((vm-V_spike-40*mV)/(5*mV))/ms : Hz
+        alphah = 0.128*exp((17*mV-vm+V_spike)/(18*mV))/ms : Hz
+        betah = 4./(1+exp((40*mV-vm+V_spike)/(5*mV)))/ms : Hz
+        alphan = 0.032*(mV**-1)*5*mV/exprel((15*mV-vm+V_spike)/(5*mV))/ms : Hz
+        betan = .5*exp((10*mV-vm+V_spike)/(40*mV))/ms : Hz
         dh/dt = alphah*(1-h)-betah*h : 1
         dm/dt = alpham*(1-m)-betam*m : 1
         dn/dt = alphan*(1-n)-betan*n : 1
@@ -1171,7 +1173,7 @@ class HodgkinHuxleyNeuron(PointNeuron):
         self.threshold_condition = "vm > V_spike"
         self.reset_statements = ""
         self.integration_method = "exponential_euler"
-        self.initial_values = {"m": 0.05, "h": 0.60, "n": 0.32, "vm": 0 * mV}
+        self.initial_values = {"m": 0.05, "h": 0.60, "n": 0.32, "vm": -65.0 * mV}
         self.states_to_monitor = ["vm", "m", "n", "h"]
         new_parameter_units = {"EK": mV, "ENa": mV, "gK": nS, "gNa": nS, "V_spike": mV}
         self.parameter_units.update(new_parameter_units)
