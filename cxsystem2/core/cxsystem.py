@@ -2141,6 +2141,9 @@ class CxSystem:
         self.monitor_name_bank[object_name] = []
 
         for mon_arg in mon_args:
+            
+            if "][" in mon_arg:
+                raise ValueError("The monitor tags [] must be separated with white space")
             # Extracting the monitor tag
             mon_tag = mon_arg[mon_arg.index("[") : mon_arg.index("]") + 1]
             assert mon_tag in list(
@@ -2260,6 +2263,7 @@ class CxSystem:
 
                 self.monitor_name_bank[object_name].append(mon_name)
                 mon_str += ")"
+
                 # create the Monitor() object
                 exec(mon_str, locals=sys._getframe().f_locals)
                 setattr(self.Cxmodule, mon_name, eval(mon_name))
