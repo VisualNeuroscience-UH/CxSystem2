@@ -725,6 +725,20 @@ class NeuronReference:
             tau_tonic_rampup = self.output_neuron["namespace"]["tau_tonic_rampup"]
             x.add_tonic_current(tonic_current, tau_tonic_rampup)
 
+        # --- Homeostatic scaling (PI-controlled, Turrigiano-style) ---
+        if "r_target" in self.output_neuron["namespace"]:
+            x.add_homeostatic_scaling(
+                tau_ca=value_extractor(self.physio_config_df, "tau_ca"),
+                ca_jump=value_extractor(self.physio_config_df, "ca_jump"),
+                epsilon_homeo=value_extractor(self.physio_config_df, "epsilon_homeo"),
+                r_target=value_extractor(self.physio_config_df, "r_target"),
+                h_max=value_extractor(self.physio_config_df, "h_max"),
+            )
+            # Expose the homeostat parameters (including the derived ca_target) 
+            neuron_namespace = self.output_neuron["namespace"]
+            for key in ("tau_ca", "ca_jump", "epsilon_homeo", "ca_target", "h_max"):
+                neuron_namespace[key] = x.get_neuron_parameters()[key]
+
         if "refractory_period" in self.output_neuron["namespace"]:
             refractory_period = self.output_neuron["namespace"]["refractory_period"]
             x.set_neuron_parameters(refractory_period=refractory_period)
@@ -1071,7 +1085,7 @@ class SynapseReference:
 
         self.output_synapse["pre_eq"] = (
             f"""
-            {self.output_synapse["receptor"]                 + self.output_synapse["post_comp_name"]                 + "_post"}+=wght
+            {self.output_synapse["receptor"] + self.output_synapse["post_comp_name"] + "_post"} += wght
             wght -= eta_ltd * post_trace * nS
             pre_trace += Apre
             wght = clip(wght, 0*nS, wght_max)
@@ -1098,13 +1112,12 @@ class SynapseReference:
             dpre_trace/dt = -pre_trace/tau_pre : 1  (event-driven) # apre
             dpost_trace/dt = -post_trace/tau_post : 1  (event-driven) # apost
             dpost_trace_slow/dt = -post_trace_slow/tau_post_slow : 1 (event-driven)
-            dpost_trace_homeo/dt = (post_trace - post_trace_homeo)/tau_post_homeo : 1 (event-driven)
             """
         )
 
         self.output_synapse["pre_eq"] = (
             f"""
-            {self.output_synapse["receptor"]                 + self.output_synapse["post_comp_name"]                 + "_post"}+=wght
+            {self.output_synapse["receptor"] + self.output_synapse["post_comp_name"] + "_post"}+=wght
             wght -= eta_ltd * post_trace * nS
             pre_trace += Apre
             wght = clip(wght, 0*nS, wght_max)
@@ -1114,8 +1127,9 @@ class SynapseReference:
             "post_eq"
         ] = """
             wght += eta_ltp * pre_trace * post_trace_slow * nS
-            wght -= eta_homeo * post_trace_homeo * wght
-            post_trace += Apost 
+            wght -= delta_fb * wght * (ca_post - ca_target_post)
+            wght -= gamma_fb * wght * h_homeo_post
+            post_trace += Apost
             post_trace_slow += Apost
             wght = clip(wght, 0*nS, wght_max)
             """

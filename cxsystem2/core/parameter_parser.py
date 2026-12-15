@@ -656,9 +656,6 @@ class SynapseParser:
         self.output_namespace["eta_ltd"] = value_extractor(
             self.physio_config_df, "mtSTDP_eta_ltd"
         )
-        self.output_namespace["eta_homeo"] = value_extractor(
-            self.physio_config_df, "mtSTDP_eta_homeo"
-        )
         self.output_namespace["Apre"] = value_extractor(
             self.physio_config_df, "mtSTDP_Apre"
         )
@@ -675,8 +672,15 @@ class SynapseParser:
         self.output_namespace["tau_post_slow"] = value_extractor(
             self.physio_config_df, "mtSTDP_tau_post_slow"
         )
-        self.output_namespace["tau_post_homeo"] = value_extractor(
-            self.physio_config_df, "mtSTDP_tau_post_homeo"
+
+        # --- Homeostatic scaling (PI-controlled synaptic scaling, Turrigiano-style) ---
+
+        # Synapse-side feedback gains, applied at each postsynaptic event
+        self.output_namespace["delta_fb"] = value_extractor(
+            self.physio_config_df, "mtSTDP_delta_fb"
+        )
+        self.output_namespace["gamma_fb"] = value_extractor(
+            self.physio_config_df, "mtSTDP_gamma_fb"
         )
 
         try:
@@ -687,7 +691,6 @@ class SynapseParser:
         
         self.output_namespace["wght_init"] = self._mean_rand_wght_init(mean_wght / nS)
         # self.output_namespace["wght_init"] = mean_wght
-        # breakpoint()
         self.output_namespace["wght_max"] = value_extractor(
             self.physio_config_df, "mtSTDP_wght_max"
         )

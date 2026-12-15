@@ -43,6 +43,7 @@ class PointNeuron:
     $SYNAPTIC_EXC_EQS
     $SYNAPTIC_INH_EQS
     $EXT_CURRENTS_EQS
+    $HOMEO_EQS
     """
     all_template_placeholders = [
         "I_NEURON_MODEL",
@@ -56,6 +57,7 @@ class PointNeuron:
         "SYNAPTIC_EXC_EQS",
         "SYNAPTIC_INH_EQS",
         "EXT_CURRENTS_EQS",
+        "HOMEO_EQS",
     ]
 
     # Default components
@@ -120,8 +122,7 @@ class PointNeuron:
         # Get a clean string with empty placeholders removed
         self.neuron_eqs = self.get_membrane_equation()
 
-        # Set default parameters
-        self.neuron_parameters = self.default_neuron_parameters
+        self.neuron_parameters = dict(self.default_neuron_parameters)
 
         # Add default threshold condition, reset statements and integration method
         self.threshold_condition = "vm > VT"
@@ -455,7 +456,7 @@ class PointNeuron:
         sine_amplitude
             sine current amplitude (in amps)
         sine_freq
-            sine current frequency (in Hz)
+            sine frequency (in Hz)
         sine_dc
             constant current to inject during the sine stimulation (in amps)
         """
@@ -649,7 +650,7 @@ class PointNeuron:
                 )
                 axs[i].set_title(parameter)
                 axs[i].set_xlabel("time [ms]")
-                axs[i].set_ylabel(f"{parameter} [{this_unit}]")
+                axs[i].set_ylabel(f"parameter [{this_unit}]")
 
     def get_json(self, include_neuron_name: bool = True) -> str:
         """
@@ -809,6 +810,93 @@ class PointNeuron:
         C = self.neuron_parameters["C"]
         gL = self.neuron_parameters["gL"]
         self.set_neuron_parameters(noise_sigma=noise_sigma, taum_soma=C / gL)
+
+    def add_homeostatic_scaling(
+        self,
+        tau_ca: b2.units.Quantity = 500 * ms,
+        ca_jump: float = 1.0,
+        epsilon_homeo: b2.units.Quantity = 0.05 / second,
+        r_target: b2.units.Quantity = 12 * Hz,
+        h_max: float = 2.0,
+    ) -> None:
+        """
+        Attaches a calcium-proxy rate homeostat to this neuron (Turrigiano-style
+        synaptic scaling, PI controller).
+
+        Adds two state variables to the neuron model:
+          ca       : calcium proxy, incremented by ``ca_jump`` at each spike
+                     (reset statement) and decaying with ``tau_ca``
+          h_homeo   : integral homeostatic variable, integrating the error
+                     between the calcium proxy and its target with rate
+                     ``epsilon_homeo``
+
+        The calcium target is derived at build time from the desired firing
+        rate so that ``r_target`` is the single user-facing parameter:
+          ca_target = ca_jump * tau_ca * r_target
+        (mean calcium of a Poisson process with rate r_target and
+         exponential decay tau_ca is ca_jump*tau_ca*r).
+
+        The homeostatic variables are read by the synaptic plasticity model
+        (see get_homeostatic_synapse_eq) and are NOT fed back into the
+        membrane equation of this neuron; the feedback pathway is
+        spikes -> ca -> h_homeo -> synaptic weights -> input current.
+
+        Parameters
+        ----------
+        tau_ca
+            calcium proxy decay time constant (in seconds); long tau means the
+            rate estimate averages over a longer window
+        ca_jump
+            calcium increment per spike (dimensionless)
+        epsilon_homeo
+            homeostat integration rate (1/second); 1/epsilon is the
+            homeostatic time constant
+        r_target
+            target firing rate (in Hz); converted to ca_target at build time
+        h_max
+            anti-windup clamp on h_homeo (dimensionless); the integral term is
+            clipped to [-h_max, +h_max]
+        """
+
+        assert (
+            "tau_ca" not in self.neuron_parameters.keys()
+        ), "Homeostatic scaling is already attached to this neuron"
+
+        # Derive the calcium target from the rate target (build-time relation)
+        ca_target = ca_jump * tau_ca * r_target
+
+        self.set_neuron_parameters(
+            tau_ca=tau_ca,
+            ca_jump=ca_jump,
+            epsilon_homeo=epsilon_homeo,
+            ca_target=ca_target,
+            h_max=h_max,
+        )
+
+        homeo_eqs = """
+        dca/dt = -ca / tau_ca : 1
+        dh_homeo/dt = epsilon_homeo * (ca - ca_target) : 1
+        ca_target : 1
+        """
+        self.add_model_definition("HOMEO_EQS", homeo_eqs)
+
+        # Spike-driven calcium jump and anti-windup clamp in the reset
+        self.reset_statements += "\nca += ca_jump\nh_homeo = clip(h_homeo, -h_max, h_max)"
+
+        # Initial values for the homeostatic state variables
+        self.initial_values["ca"] = 0.0
+        self.initial_values["h_homeo"] = 0.0
+
+        # Units for JSON serialization roundtrip
+        self.parameter_units.update(
+            {
+                "tau_ca": second,
+                "ca_jump": 1,
+                "epsilon_homeo": 1 / second,
+                "ca_target": 1,
+                "h_max": 1,
+            }
+        )
 
     def set_excitatory_receptors(self, receptor_name: str) -> None:
         """
@@ -1327,7 +1415,7 @@ class LifAscNeuron(PointNeuron):
     One of the generalized LIF (GLIF_3) models used in the Allen Brain Institute.
 
     For more information, see http://celltypes.brain-map.org/ ,
-    http://help.brain-map.org/display/celltypes/Documentation?_ga=2.31556414.1221863260.1571652272-1994599725.1571652272 ,
+    http://help.brain-map.org/display/celltypes/Documentation?_ga=2.31556414.122186326.1571652272-199459972.1571652270 ,
     or Teeter et al. 2018 Nature Comm. https://www.nature.com/articles/s41467-017-02717-4.
 
     Requires setting the following parameters: EL, gL, C, V_res, VT, A_asc1, A_asc2, tau_asc1, tau_asc2.
