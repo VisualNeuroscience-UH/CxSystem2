@@ -339,6 +339,7 @@ class NeuronReference:
         x = neuron_factory().get_class(self.neuron_model)
         x.set_excitatory_receptors(self.excitation_model)
         x.set_inhibitory_receptors(self.inhibition_model)
+        self.output_neuron["initial_values"] = x.get_initial_values()
 
         if "noise_sigma" in self.output_neuron["namespace"]:
             noise_sigma = self.output_neuron["namespace"]["noise_sigma"]
@@ -591,6 +592,7 @@ class NeuronReference:
         x = neuron_factory().get_class(self.neuron_model)
         x.set_excitatory_receptors(self.excitation_model)
         x.set_inhibitory_receptors(self.inhibition_model)
+        self.output_neuron["initial_values"] = x.get_initial_values()
 
         if "noise_sigma" in self.output_neuron["namespace"]:
             noise_sigma = self.output_neuron["namespace"]["noise_sigma"]
@@ -632,6 +634,7 @@ class NeuronReference:
         x = neuron_factory().get_class(self.neuron_model)
         x.set_excitatory_receptors(self.excitation_model)
         x.set_inhibitory_receptors(self.inhibition_model)
+        self.output_neuron["initial_values"] = x.get_initial_values()
 
         if "noise_sigma" in self.output_neuron["namespace"]:
             noise_sigma = self.output_neuron["namespace"]["noise_sigma"]
@@ -674,6 +677,7 @@ class NeuronReference:
         x = neuron_factory().get_class(self.neuron_model)
         x.set_excitatory_receptors(self.excitation_model)
         x.set_inhibitory_receptors(self.inhibition_model)
+        self.output_neuron["initial_values"] = x.get_initial_values()
 
         if "noise_sigma" in self.output_neuron["namespace"]:
             noise_sigma = self.output_neuron["namespace"]["noise_sigma"]
@@ -715,6 +719,7 @@ class NeuronReference:
         x = neuron_factory().get_class(self.neuron_model)
         x.set_excitatory_receptors(self.excitation_model)
         x.set_inhibitory_receptors(self.inhibition_model)
+        self.output_neuron["initial_values"] = x.get_initial_values()
 
         if "noise_sigma" in self.output_neuron["namespace"]:
             noise_sigma = self.output_neuron["namespace"]["noise_sigma"]
@@ -736,7 +741,7 @@ class NeuronReference:
             )
             # Expose the homeostat parameters (including the derived ca_target) 
             neuron_namespace = self.output_neuron["namespace"]
-            for key in ("tau_ca", "ca_jump", "epsilon_homeo", "ca_target", "h_max"):
+            for key in ("tau_ca", "ca_jump", "epsilon_homeo", "h_max"):
                 neuron_namespace[key] = x.get_neuron_parameters()[key]
 
         if "refractory_period" in self.output_neuron["namespace"]:

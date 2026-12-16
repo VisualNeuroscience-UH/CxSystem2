@@ -886,6 +886,7 @@ class PointNeuron:
         # Initial values for the homeostatic state variables
         self.initial_values["ca"] = 0.0
         self.initial_values["h_homeo"] = 0.0
+        self.initial_values["ca_target"] = ca_target
 
         # Units for JSON serialization roundtrip
         self.parameter_units.update(

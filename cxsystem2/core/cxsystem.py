@@ -43,6 +43,8 @@ b2.prefs.devices.cuda_standalone.cuda_backend.gpu_id = 0
 nan = np.nan  # necessary to have as top-level variable for the brian2.
 arange = np.arange  # necessary to have as top-level variable for the brian2.
 
+# b2.prefs.devices.cpp_standalone.openmp_threads = 2
+
 __author__ = "Andalibi, V., Hokkanen H., Vanni, S."
 
 """
@@ -1354,10 +1356,6 @@ class CxSystem:
                 f'{_dyn_neurongroup_name}.set_states(self.customized_neurons_list[-1]["initial_values"])',
                 locals=sys._getframe().f_locals,
             )
-
-        # print(
-        #     f"\nFor neuron group: {_dyn_neurongroup_name}: \nthe neuron model is:\n{eval(_dyn_neuron_eq_name)}\n"
-        # )
 
         setattr(self.Cxmodule, _dyn_neurongroup_name, eval(_dyn_neurongroup_name))
 
