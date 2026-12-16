@@ -739,7 +739,7 @@ class NeuronReference:
                 r_target=value_extractor(self.physio_config_df, "r_target"),
                 h_max=value_extractor(self.physio_config_df, "h_max"),
             )
-            # Expose the homeostat parameters (including the derived ca_target) 
+            # Expose the homeostat parameters 
             neuron_namespace = self.output_neuron["namespace"]
             for key in ("tau_ca", "ca_jump", "epsilon_homeo", "h_max"):
                 neuron_namespace[key] = x.get_neuron_parameters()[key]
