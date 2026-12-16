@@ -167,3 +167,94 @@ class TestPointNeuronModelDefinitionMethods:
         neuron.add_model_definition("CUSTOM_PLACEHOLDER", "+ test")
         assert neuron.full_model_defns["CUSTOM_PLACEHOLDER"] == "+ test"
 
+
+class TestPointNeuronAddHomeostaticScaling:
+    """Tests for PointNeuron.add_homeostatic_scaling method."""
+
+    def test_adds_homeostatic_parameters(self):
+        """Test that homeostatic parameters are added to neuron_parameters."""
+        neuron = TestablePointNeuron()
+        neuron.add_homeostatic_scaling()
+        params = neuron.get_neuron_parameters()
+        for key in ("tau_ca", "ca_jump", "epsilon_homeo", "ca_target", "h_max"):
+            assert key in params
+
+    def test_default_parameter_values(self):
+        """Test that default homeostatic parameter values are stored."""
+        neuron = TestablePointNeuron()
+        neuron.add_homeostatic_scaling()
+        params = neuron.get_neuron_parameters()
+        assert params["tau_ca"] == 500 * b2.ms
+        assert params["ca_jump"] == 1.0
+        assert params["epsilon_homeo"] == 0.05 / b2.second
+        assert params["h_max"] == 2.0
+
+    def test_ca_target_derived_from_r_target(self):
+        """Test ca_target = ca_jump * tau_ca * r_target (default: 6.0)."""
+        neuron = TestablePointNeuron()
+        neuron.add_homeostatic_scaling()
+        assert neuron.get_neuron_parameters()["ca_target"] == 6.0
+
+    def test_ca_target_custom_values(self):
+        """Test ca_target with custom tau_ca, ca_jump and r_target."""
+        neuron = TestablePointNeuron()
+        neuron.add_homeostatic_scaling(
+            tau_ca=1 * b2.second, ca_jump=2.0, r_target=10 * b2.Hz
+        )
+        assert neuron.get_neuron_parameters()["ca_target"] == 20.0
+
+    def test_calling_twice_raises_assertion(self):
+        """Test that attaching homeostatic scaling twice raises AssertionError."""
+        neuron = TestablePointNeuron()
+        neuron.add_homeostatic_scaling()
+        try:
+            neuron.add_homeostatic_scaling()
+            raised = False
+        except AssertionError:
+            raised = True
+        assert raised
+
+    def test_homeo_equations_in_membrane_equation(self):
+        """Test that membrane equation contains the homeostatic equations."""
+        neuron = TestablePointNeuron()
+        neuron.add_homeostatic_scaling()
+        eqs = neuron.get_membrane_equation()
+        assert "dca/dt" in eqs
+        assert "dh_homeo/dt" in eqs
+        assert "ca_target" in eqs
+
+    def test_reset_statements_extended(self):
+        """Test that reset statements contain calcium jump and h_homeo clamp."""
+        neuron = TestablePointNeuron()
+        neuron.add_homeostatic_scaling()
+        reset = neuron.get_reset_statements()
+        assert "ca += ca_jump" in reset
+        assert "h_homeo = clip(h_homeo, -h_max, h_max)" in reset
+        assert reset.startswith("vm = V_res")
+
+    def test_initial_values_extended(self):
+        """Test that initial values for ca, h_homeo and ca_target are set."""
+        neuron = TestablePointNeuron()
+        neuron.add_homeostatic_scaling()
+        iv = neuron.get_initial_values()
+        assert iv["ca"] == 0.0
+        assert iv["h_homeo"] == 0.0
+        assert iv["ca_target"] == 6.0
+        assert iv["vm"] == "EL"
+
+    def test_parameter_units_updated(self):
+        """Test that units for the new parameters are registered."""
+        neuron = TestablePointNeuron()
+        neuron.add_homeostatic_scaling()
+        units = neuron.parameter_units
+        assert units["tau_ca"] == b2.second
+        assert units["epsilon_homeo"] == 1 / b2.second
+
+    def test_neuron_group_runs_with_homeostat(self):
+        """Functional test: a NeuronGroup with the homeostat compiles and runs."""
+        neuron = TestablePointNeuron()
+        neuron.add_homeostatic_scaling()
+        group = neuron.make_neuron_group(1)
+        b2.run(10 * b2.ms)
+        assert group is not None
+
