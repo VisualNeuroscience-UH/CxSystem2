@@ -442,7 +442,7 @@ class SynapseParser:
         )
         return mean_delay
 
-    def _get_mean_wght(self) -> float:
+    def _get_default_wght(self) -> float:
         """
         Extract the initial weight value from the physiology configuration dataframe.
 
@@ -480,6 +480,16 @@ class SynapseParser:
         wght_init_str = f"({mean_wght / 2.0} + {mean_wght} * rand()) * nS"
         return wght_init_str
 
+    def _get_initial_wght(self, name):
+        try:
+            mean_wght = eval(self.output_synapse["custom_weight"])
+            print(f"\n -  Using custom weight: {mean_wght / nS:.2f} nS")  # noqa: F405
+        except:  # noqa: E722
+            mean_wght = value_extractor(self.physio_config_df, name)
+            print(f"\n -  Using initial mean weight: {mean_wght / nS:.2f} nS")  # noqa: F405
+        
+        return mean_wght
+
     def STDP(self) -> None:
         """
         Method for assigning the spike timing dependent plasticity parameters to the customized_synapses() object.
@@ -505,6 +515,9 @@ class SynapseParser:
         self.output_namespace["taupost"] = value_extractor(
             self.physio_config_df, "stdp_taupost"
         )
+         
+        mean_wght = self._get_initial_wght("stdp_wght_init")
+
         self.output_namespace["wght_max"] = value_extractor(
             self.physio_config_df, "stdp_wght_max"
         )
@@ -534,11 +547,7 @@ class SynapseParser:
             self.physio_config_df, "vog_taupost"
         )
 
-        try:
-            mean_wght = eval(self.output_synapse["custom_weight"])
-            print(f"\n -  Using custom weight: {mean_wght / nS:.2f} nS")  # noqa: F405
-        except:  # noqa: E722
-            mean_wght = value_extractor(self.physio_config_df, "vog_wght_init")
+        mean_wght = self._get_initial_wght("vog_wght_init")
 
         self.output_namespace["wght_init"] = mean_wght
         self.output_namespace["wght_max"] = value_extractor(
@@ -589,11 +598,8 @@ class SynapseParser:
             self.physio_config_df, "deb_tau_wght"
         )
 
-        try:
-            mean_wght = eval(self.output_synapse["custom_weight"])
-            print(f"\n -  Using custom weight: {mean_wght / nS:.2f} nS")  # noqa: F405
-        except:  # noqa: E722
-            mean_wght = value_extractor(self.physio_config_df, "deb_wght_init")
+        mean_wght = self._get_initial_wght("deb_wght_init")
+
         self.output_namespace["wght_init"] = mean_wght
 
         self.output_namespace["wght_max"] = value_extractor(
@@ -631,11 +637,8 @@ class SynapseParser:
             self.physio_config_df, "mtSTDP_tau_post_slow"
         )
 
-        try:
-            mean_wght = eval(self.output_synapse["custom_weight"])
-            print(f"\n -  Using custom weight: {mean_wght / nS:.2f} nS")  # noqa: F405
-        except:  # noqa: E722
-            mean_wght = value_extractor(self.physio_config_df, "mtSTDP_wght_init")
+        mean_wght = self._get_initial_wght("mtSTDP_wght_init")
+        
         self.output_namespace["wght_init"] = mean_wght
 
         self.output_namespace["wght_max"] = value_extractor(
@@ -683,14 +686,10 @@ class SynapseParser:
             self.physio_config_df, "mtSTDP_gamma_fb"
         )
 
-        try:
-            mean_wght = eval(self.output_synapse["custom_weight"])
-            print(f"\n -  Using custom weight: {mean_wght / nS:.2f} nS")  # noqa: F405
-        except:  # noqa: E722
-            mean_wght = value_extractor(self.physio_config_df, "mtSTDP_wght_init")
-        
-        self.output_namespace["wght_init"] = self._mean_rand_wght_init(mean_wght / nS)
-        # self.output_namespace["wght_init"] = mean_wght
+        mean_wght = self._get_initial_wght("mtSTDP_wght_init")
+
+        # self.output_namespace["wght_init"] = self._mean_rand_wght_init(mean_wght / nS)
+        self.output_namespace["wght_init"] = mean_wght
         self.output_namespace["wght_max"] = value_extractor(
             self.physio_config_df, "mtSTDP_wght_max"
         )
@@ -704,7 +703,7 @@ class SynapseParser:
         """
 
         # Weight
-        mean_wght = self._get_mean_wght()
+        mean_wght = self._get_default_wght()
         self.output_namespace["wght_init"] = self._mean_rand_wght_init(mean_wght)
 
         # Delay
@@ -717,7 +716,7 @@ class SynapseParser:
         """
 
         # Weight
-        mean_wght = self._get_mean_wght()
+        mean_wght = self._get_default_wght()
         self.output_namespace["wght_init"] = f"{mean_wght:f} * nS"
 
         mean_delay = self._get_mean_delay()
@@ -743,7 +742,7 @@ class SynapseParser:
         # SET utilization factor & SCALE it wrt calcium level
         self._set_utilization_factor(ca=self.calcium_concentration)
 
-        mean_wght = self._get_mean_wght()
+        mean_wght = self._get_default_wght()
         self.output_namespace["wght_init"] = self._mean_rand_wght_init(mean_wght)
 
         mean_delay = self._get_mean_delay()
@@ -766,7 +765,7 @@ class SynapseParser:
             is_facilitating=True, ca=self.calcium_concentration
         )
 
-        mean_wght = self._get_mean_wght()
+        mean_wght = self._get_default_wght()
         self.output_namespace["wght_init"] = self._mean_rand_wght_init(mean_wght)
 
         mean_delay = self._get_mean_delay()
