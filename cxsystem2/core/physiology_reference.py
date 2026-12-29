@@ -339,7 +339,6 @@ class NeuronReference:
         x = neuron_factory().get_class(self.neuron_model)
         x.set_excitatory_receptors(self.excitation_model)
         x.set_inhibitory_receptors(self.inhibition_model)
-        self.output_neuron["initial_values"] = x.get_initial_values()
 
         if "noise_sigma" in self.output_neuron["namespace"]:
             noise_sigma = self.output_neuron["namespace"]["noise_sigma"]
@@ -354,6 +353,7 @@ class NeuronReference:
         self.output_neuron["threshold"] = x.get_threshold_condition()
         self.output_neuron["reset"] = x.get_reset_statements()
         self.output_neuron["refractory"] = x.get_refractory_period()
+        self.output_neuron["initial_values"] = x.get_initial_values()
 
         self.output_neuron["equation"] += b2.Equations("""x : meter
             y : meter""")
@@ -592,7 +592,6 @@ class NeuronReference:
         x = neuron_factory().get_class(self.neuron_model)
         x.set_excitatory_receptors(self.excitation_model)
         x.set_inhibitory_receptors(self.inhibition_model)
-        self.output_neuron["initial_values"] = x.get_initial_values()
 
         if "noise_sigma" in self.output_neuron["namespace"]:
             noise_sigma = self.output_neuron["namespace"]["noise_sigma"]
@@ -611,6 +610,7 @@ class NeuronReference:
         self.output_neuron["threshold"] = x.get_threshold_condition()
         self.output_neuron["reset"] = x.get_reset_statements()
         self.output_neuron["refractory"] = x.get_refractory_period()
+        self.output_neuron["initial_values"] = x.get_initial_values()
 
         self.output_neuron["equation"] += b2.Equations("""x : meter
             y : meter""")
@@ -634,7 +634,6 @@ class NeuronReference:
         x = neuron_factory().get_class(self.neuron_model)
         x.set_excitatory_receptors(self.excitation_model)
         x.set_inhibitory_receptors(self.inhibition_model)
-        self.output_neuron["initial_values"] = x.get_initial_values()
 
         if "noise_sigma" in self.output_neuron["namespace"]:
             noise_sigma = self.output_neuron["namespace"]["noise_sigma"]
@@ -653,6 +652,7 @@ class NeuronReference:
         self.output_neuron["threshold"] = x.get_threshold_condition()
         self.output_neuron["reset"] = x.get_reset_statements()
         self.output_neuron["refractory"] = x.get_refractory_period()
+        self.output_neuron["initial_values"] = x.get_initial_values()
 
         self.output_neuron["equation"] += b2.Equations("""x : meter
             y : meter""")
@@ -677,7 +677,6 @@ class NeuronReference:
         x = neuron_factory().get_class(self.neuron_model)
         x.set_excitatory_receptors(self.excitation_model)
         x.set_inhibitory_receptors(self.inhibition_model)
-        self.output_neuron["initial_values"] = x.get_initial_values()
 
         if "noise_sigma" in self.output_neuron["namespace"]:
             noise_sigma = self.output_neuron["namespace"]["noise_sigma"]
@@ -696,6 +695,7 @@ class NeuronReference:
         self.output_neuron["threshold"] = x.get_threshold_condition()
         self.output_neuron["reset"] = x.get_reset_statements()
         self.output_neuron["refractory"] = x.get_refractory_period()
+        self.output_neuron["initial_values"] = x.get_initial_values()
 
         self.output_neuron["equation"] += b2.Equations("""x : meter
             y : meter""")
@@ -719,7 +719,6 @@ class NeuronReference:
         x = neuron_factory().get_class(self.neuron_model)
         x.set_excitatory_receptors(self.excitation_model)
         x.set_inhibitory_receptors(self.inhibition_model)
-        self.output_neuron["initial_values"] = x.get_initial_values()
 
         if "noise_sigma" in self.output_neuron["namespace"]:
             noise_sigma = self.output_neuron["namespace"]["noise_sigma"]
@@ -752,6 +751,7 @@ class NeuronReference:
         self.output_neuron["threshold"] = x.get_threshold_condition()
         self.output_neuron["reset"] = x.get_reset_statements()
         self.output_neuron["refractory"] = x.get_refractory_period()
+        self.output_neuron["initial_values"] = x.get_initial_values()
 
         self.output_neuron["equation"] += b2.Equations("""x : meter
             y : meter""")
