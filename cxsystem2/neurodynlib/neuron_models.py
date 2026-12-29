@@ -821,7 +821,7 @@ class PointNeuron:
     ) -> None:
         """
         Attaches a calcium-proxy rate homeostat to this neuron (Turrigiano-style
-        synaptic scaling, PI controller).
+        synaptic scaling, Proportional-Integral controller).
 
         Adds two state variables to the neuron model:
           ca       : calcium proxy, incremented by ``ca_jump`` at each spike
