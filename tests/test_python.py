@@ -2,7 +2,6 @@
 import os
 import pickle
 import shutil
-import zlib
 from pathlib import Path
 
 import brian2.units as b2u
@@ -14,6 +13,7 @@ from scipy.stats import wasserstein_distance
 
 # Local
 from cxsystem2.core import cxsystem as cx
+from cxsystem2.core.tools import load_from_file
 
 cwd = os.getcwd()
 path = Path(os.getcwd())
@@ -46,21 +46,19 @@ def get_spike_data():
     output_fullpath = path.joinpath(
         "tests", "output_files", "pytest_spike_reference_data_200ms.gz"
     )
-    with open(output_fullpath.as_posix(), "rb") as fb:
-        d_pickle = zlib.decompress(fb.read())
-        data = pickle.loads(d_pickle)
-        spikes_all = data["spikes_all"]
+    data = load_from_file(output_fullpath)
+    spikes_all = data["spikes_all"]
 
     new_output_name = [
         item
-        for item in os.listdir(simulation_path.as_posix())
+        for item in os.listdir(CM.workspace.get_simulation_folder_as_posix())
         if "tonic_depol_level155" in item and "_results_" in item
-    ]
-    new_output_fullpath = simulation_path.joinpath(new_output_name[0])
-    with open(new_output_fullpath, "rb") as fb:
-        new_d_pickle = zlib.decompress(fb.read())
-        new_data = pickle.loads(new_d_pickle)
-        new_spikes_all = new_data["spikes_all"]
+    ]  
+    new_output_fullpath = path.joinpath(
+        CM.workspace.get_simulation_folder_as_posix(), new_output_name[0]
+    )
+    new_data = load_from_file(new_output_fullpath)
+    new_spikes_all = new_data["spikes_all"]
 
     return spikes_all, new_spikes_all
 
