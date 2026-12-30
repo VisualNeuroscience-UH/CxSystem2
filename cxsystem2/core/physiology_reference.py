@@ -1029,19 +1029,19 @@ class SynapseReference:
 
         self.output_synapse["equation"] = b2.Equations("""
             wght : siemens
-            dapre/dt = -apre/taupre : siemens (event-driven)
-            dapost/dt = -apost/taupost : siemens (event-driven)
+            dapre/dt = -apre/taupre : 1 (event-driven)
+            dapost/dt = -apost/taupost : 1 (event-driven)
             """)
 
         self.output_synapse["pre_eq"] = f"""
             {self.output_synapse["receptor"]             + self.output_synapse["post_comp_name"]             + "_post"}+=wght
-            apre += Apre
-            wght += eta * (apost - alpha)
+            apre += 1
+            wght += eta * (apost - alpha) * nS
             wght = clip(wght, 0 * siemens, wght_max)
             """
         self.output_synapse["post_eq"] = """
-            apost += Apost
-            wght += eta * apre
+            apost += 1
+            wght += eta * apre * nS
             wght = clip(wght, 0 * siemens, wght_max)
             """
 

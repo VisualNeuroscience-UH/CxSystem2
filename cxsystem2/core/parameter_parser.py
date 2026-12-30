@@ -534,12 +534,6 @@ class SynapseParser:
         Method for assigning the plasticity from Vogels_2011_Science parameters to the customized_synapses() object.
         """
         self.output_namespace["eta"] = value_extractor(self.physio_config_df, "vog_eta")
-        self.output_namespace["Apre"] = value_extractor(
-            self.physio_config_df, "vog_Apre"
-        )
-        self.output_namespace["Apost"] = value_extractor(
-            self.physio_config_df, "vog_Apost"
-        )
         self.output_namespace["taupre"] = value_extractor(
             self.physio_config_df, "vog_taupre"
         )
@@ -556,7 +550,7 @@ class SynapseParser:
 
         _alpha = value_extractor(self.physio_config_df, "vog_alpha")
         self.output_namespace["alpha"] = (
-            _alpha * self.output_namespace["taupre"] * 2 * nS  # noqa: F405
+            _alpha * self.output_namespace["taupre"] * 2  # noqa: F405
         )
 
         mean_delay = self._get_mean_delay()
