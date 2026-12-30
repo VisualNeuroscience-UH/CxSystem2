@@ -4,6 +4,7 @@ import pathlib as pl
 import pickle as pickle
 import zlib
 from typing import Any
+import zstandard as zstd
 
 # Third-party
 import numpy as np
@@ -64,10 +65,11 @@ def write_to_file(save_path: pl.Path | str, data: Any) -> None:
     if not isinstance(save_path, pl.PosixPath):
         save_path = pl.Path(save_path)
     if save_path.suffix == ".gz":
-        # Check data dictionary for TimedArray objects and remove them
         data = _remove_timed_arrays(data)
+        cctx = zstd.ZstdCompressor(level=1, threads=-1)
+        payload = pickle.dumps(data, protocol=pickle.HIGHEST_PROTOCOL)
         with open(save_path.as_posix(), "wb") as fb:
-            fb.write(zlib.compress(pickle.dumps(data, pickle.HIGHEST_PROTOCOL), 1))
+            fb.write(cctx.compress(payload))  
     elif save_path.suffix == ".bz2":
         with bz2.BZ2File(save_path.as_posix(), "wb") as fb:
             pickle.dump(data, fb, pickle.HIGHEST_PROTOCOL)
@@ -95,7 +97,11 @@ def load_from_file(load_path: pl.Path | str) -> Any:
         load_path = pl.Path(load_path)
     if load_path.suffix == ".gz":
         with open(load_path.as_posix(), "rb") as fb:
-            data = zlib.decompress(fb.read())
+            raw = fb.read()
+            if raw[:4] == b"\x28\xb5\x2f\xfd":
+                data = zstd.ZstdDecompressor().decompress(raw)
+            else:
+                data = zlib.decompress(raw)
             loaded_data = pickle.loads(data)
     elif load_path.suffix == ".bz2":
         with bz2.BZ2File(load_path.as_posix(), "rb") as fb:
