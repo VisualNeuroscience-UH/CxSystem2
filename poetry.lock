@@ -216,43 +216,37 @@ css = ["tinycss2 (>=1.1.0)"]
 
 [[package]]
 name = "brian2"
-version = "2.10.1"
+version = "2.11.0"
 description = "A clock-driven simulator for spiking neural networks"
 optional = false
-python-versions = ">=3.12"
+python-versions = ">=3.13"
 groups = ["compute"]
 files = [
-    {file = "brian2-2.10.1-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:07f2addd22214f35e8d812f7d376bd52c4beeb22cd0724846502a670fe3e82de"},
-    {file = "brian2-2.10.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:995a61fda2c5ec1c7be86fec154928f940ed1fe3025bd2b9968d47addf00450c"},
-    {file = "brian2-2.10.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:53f162e4edd0079614a16a95b5b27a23201a668dee2943d4a02e5f263078d823"},
-    {file = "brian2-2.10.1-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:df1d1547d61fff7402def5d0099f183ed0b0fb5f2ca6a3d9a488dfdd76755e0a"},
-    {file = "brian2-2.10.1-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:2778421876d14cb27b32435f5288060a6fb736cce9b7e6da12e55996a9c7506f"},
-    {file = "brian2-2.10.1-cp312-cp312-win_amd64.whl", hash = "sha256:e0785da2ff557598ac7cd5a9bdf4f43858a3fe07f3369341f6a2ad0a9058b4a3"},
-    {file = "brian2-2.10.1-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:7b402b61d70c02dbdbfdadd51757618cc4be6a7a506eda32ab9dba4ab8cc593a"},
-    {file = "brian2-2.10.1-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:9498d1effab3930a236e0448eb33c991c691e06feb14e78347462923e2b15182"},
-    {file = "brian2-2.10.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:8b84e19ab22951410614afcddcc3e16a3eba871f1fc4e3d8f6eec38217ff82fa"},
-    {file = "brian2-2.10.1-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:9a6beb2d4ed6a85f2b85618f36b603dcaef5f712b76643e2c0c5aeb76b64381f"},
-    {file = "brian2-2.10.1-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:736f57c4d6ffc5138c7949d3aeb318874cfc6039b772d46ebdd9c2388dab97da"},
-    {file = "brian2-2.10.1-cp313-cp313-win_amd64.whl", hash = "sha256:ba32ae4053522c6fc91cf14c2dfafbb53f7bc65ba0e4333456046aa243962e7c"},
-    {file = "brian2-2.10.1-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:539479b7da4b03bb173c4917a556694bc854cb2f0b92b5a293974b1a4ea52393"},
-    {file = "brian2-2.10.1-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:6162dade8936e2ec28f4c45e134b5aa6b11286e98a2fb0495f6fe9d1d2b54bd3"},
-    {file = "brian2-2.10.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c8d30a3757308696f2825b6ebc4bce0b278eb75228ff6fad5f1a52ff9510d5d1"},
-    {file = "brian2-2.10.1-cp314-cp314-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7df39d3ea57cc057c0dbf2ce4f40196288c0a432c235c351c1ed9c1fbefd7f93"},
-    {file = "brian2-2.10.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:816de29d6a5874890007db8682c2667ded59d78696ffa2f7d0a8aea9badc0c58"},
-    {file = "brian2-2.10.1-cp314-cp314-win_amd64.whl", hash = "sha256:baee620fcb0615a4a109400f04f2e890d501fb7e91b4814bb8bc4b5ba0199829"},
-    {file = "brian2-2.10.1-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:1190d884ddad6d8be327e3c946ba5156db4d2730d260a0607e07a97c7262fbf7"},
-    {file = "brian2-2.10.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:3e1810e67a89d7bb2a202fd68ee98f6e72042f94d49a9f82b64446c7a830eea3"},
-    {file = "brian2-2.10.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:8c96ee87046e4c693c85be746cfb21132bd2f18cdc5d71e8781c22cd229876c8"},
-    {file = "brian2-2.10.1-cp314-cp314t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7be24416a4c58557c9865f946edc442e03035874294fa0cb458aaa266fb3fcfa"},
-    {file = "brian2-2.10.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:94df9fac52078fd15e82d7e505d1aa9aa419c969187dac7420b2393e3046aa90"},
-    {file = "brian2-2.10.1-cp314-cp314t-win_amd64.whl", hash = "sha256:f5a942150b74c5d99c7ae20b30b1dca0e072aeb4d55370903870f11f62f14dd6"},
-    {file = "brian2-2.10.1.tar.gz", hash = "sha256:c1d21d7b092192362419d76fc871feab9ff0bb3d00e9265d8cd4086cc2e11b4f"},
+    {file = "brian2-2.11.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:30f5d67188b0ab8a65c9b7bb66cb38decc94e98c37efdc6b8901c5e29557d19c"},
+    {file = "brian2-2.11.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:f27bd0130a49578e2b1e4572951a1ea5b4e5d20eb4c76ca3c4be2747228a7469"},
+    {file = "brian2-2.11.0-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:9cf752c5ad4d7107199aff9a4d2ced3ed5af0a0a8ca7242d11121e460dfe3847"},
+    {file = "brian2-2.11.0-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:cb5ed05a526a4e3f2c7deb1caaf705327ce26fca8449426cf7ac31a4f1e04126"},
+    {file = "brian2-2.11.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:4514de5a30267a005a2a392e02c009e82c061cb8b1b0bfc08be37b256e7d8bbf"},
+    {file = "brian2-2.11.0-cp313-cp313-win_amd64.whl", hash = "sha256:16e7e0d4209ea44c61362361adbfe0e40bde75943c5148f9be4d89e6b350df3c"},
+    {file = "brian2-2.11.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:a1cd05215c83fdc5069f3947fadbc6263b8bd84ffecc70145bd9b09860c44a2b"},
+    {file = "brian2-2.11.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:33bb4882bd2d83e540a6e958cb89f3767c83dd6cf2b87d3f6c02b18c0d899d72"},
+    {file = "brian2-2.11.0-cp314-cp314-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:82f0ab02cc3515b14a4488662d1fb9cfa84a4a96bcf5fc5892cc266e9f81cc85"},
+    {file = "brian2-2.11.0-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:57326f4f1053546a62c9c7affdb1a8201cf13e12ae121badf9b1518cff6ab03a"},
+    {file = "brian2-2.11.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:d4b6a941e54ffc33931b969b965195a3282a9e3e5864de7ea333fdd7fcf69c63"},
+    {file = "brian2-2.11.0-cp314-cp314-win_amd64.whl", hash = "sha256:a86a2feba406cd1deeb4f7313ef17d1134cf212ee66aa27bb96d775a0f1acb8d"},
+    {file = "brian2-2.11.0-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:80b21dd79ff673b92ad09f2df6bb125d018ea71ddedd2a41084592b29f0da3f8"},
+    {file = "brian2-2.11.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:d15adf3bb81ec9eec76834ff1ee3feef0ac509a73dd6a5c76e93be5dbea97cfe"},
+    {file = "brian2-2.11.0-cp314-cp314t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:74352b608468f56d54254003553221312c321edc81b3fec35a8dc6db6fbd216c"},
+    {file = "brian2-2.11.0-cp314-cp314t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:89d55561a50f44dfbeb6c8c50659dfc4e8eca39025ce7ebb5477e1b78f5afaba"},
+    {file = "brian2-2.11.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:3feaac08c24376470e272369e249bf46d0c8a02e003d7da34e20e958e4e675fc"},
+    {file = "brian2-2.11.0-cp314-cp314t-win_amd64.whl", hash = "sha256:5eca4e14fe7ecef60dc8d394bd470bfdc757b5b29e3332c34eb5514b05e84c6f"},
+    {file = "brian2-2.11.0.tar.gz", hash = "sha256:5743ecfced0005d01c143503dfe57ea8f81a431d6c3e4b149ba63454ee1c512e"},
 ]
 
 [package.dependencies]
-cython = ">=0.29.21,<3.1.4"
+cython = ">=0.29.21"
 jinja2 = ">=2.7"
-numpy = ">=2.0.0"
+numpy = ">=2.3.0"
 packaging = "*"
 py-cpuinfo = {version = "*", markers = "platform_system == \"Windows\""}
 pyparsing = ">=3,<3.2.4 || >3.2.4"
@@ -260,27 +254,8 @@ setuptools = ">=61"
 sympy = ">=1.2"
 
 [package.extras]
-docs = ["ipython (>=5)", "sphinx (>=7)", "sphinx-tabs"]
+docs = ["ipython (>=8.32.0)", "sphinx (>=7,<9)", "sphinx-tabs"]
 test = ["pytest (>=8)", "pytest-cov (>=2.0)", "pytest-timeout", "pytest-xdist (>=1.22.3)"]
-
-[[package]]
-name = "brian2cuda"
-version = "1.0b1"
-description = "A Brian2 extension to simulate spiking neural networks on GPUs"
-optional = false
-python-versions = ">=3.10"
-groups = ["compute"]
-files = [
-    {file = "brian2cuda-1.0b1-py3-none-any.whl", hash = "sha256:f0b49a1086a8529628703b7c1ccc983a6a7a554bbd5b9f3d6f6aaddeaa2231f7"},
-    {file = "brian2cuda-1.0b1.tar.gz", hash = "sha256:c063c914e37c452e93da3885a85cfa4b0c6b9593d097cc1fcd60baa04df10e83"},
-]
-
-[package.dependencies]
-brian2 = "2.10.1"
-
-[package.extras]
-docs = ["sphinx (>=1.8)"]
-test = ["pytest", "pytest-xdist (>=1.22.3)"]
 
 [[package]]
 name = "certifi"
@@ -3597,4 +3572,4 @@ test = ["pytest (>=6.0.0)", "setuptools (>=77)"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.14"
-content-hash = "a90134cfbadb9e485087dfc4c9e2ad9379fe9c613c28453a26e30fb40950a590"
+content-hash = "a3975937b22a5d1746b799bbe548cd29fe125f7999668b8f7e6017e129f1a100"

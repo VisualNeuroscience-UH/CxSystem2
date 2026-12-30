@@ -16,7 +16,7 @@ from typing import Any
 
 # Third-party
 import brian2 as b2
-import brian2cuda  # noqa: F401
+# import brian2cuda  # noqa: F401
 import numpy as np
 import pandas as pd
 import scipy.sparse as scprs  # noqa: F401
@@ -35,11 +35,17 @@ from cxsystem2.core.tools import (
 )
 from cxsystem2.core.workspace_manager import RandomManager, Workspace
 
-# Brian2 preferences and settings
-b2.prefs.devices.cuda_standalone.cuda_backend.detect_gpus = False
-b2.prefs.devices.cuda_standalone.cuda_backend.compute_capability = 8.6
-b2.prefs.devices.cuda_standalone.cuda_backend.detect_cuda = True
-b2.prefs.devices.cuda_standalone.cuda_backend.gpu_id = 0
+# # Brian2 preferences and settings
+# b2.prefs.devices.cuda_standalone.cuda_backend.detect_gpus = False
+# b2.prefs.devices.cuda_standalone.cuda_backend.compute_capability = 8.6
+# b2.prefs.devices.cuda_standalone.cuda_backend.detect_cuda = True
+# b2.prefs.devices.cuda_standalone.cuda_backend.gpu_id = 0
+# b2.prefs.devices.cuda_standalone.cuda_backend.extra_compile_args_nvcc = [
+#     "-std=c++17",
+#     "-w",
+#     "-use_fast_math",
+# ]
+
 nan = np.nan  # necessary to have as top-level variable for the brian2.
 arange = np.arange  # necessary to have as top-level variable for the brian2.
 
@@ -1091,9 +1097,12 @@ class CxSystem:
             background_rate = None
             background_rate_inhibition = None
 
-        if (background_rate is not None) or (background_rate_inhibition is not None):
-            # For changing connection weight of background input according to calcium level
+        if ((background_rate is not None) or (background_rate_inhibition is not None)) and (
+            eval(background_rate) != 0 or eval(background_rate_inhibition) != 0) and (
+            neurongroup_metadata['n_background_inputs'] != 0 or neurongroup_metadata['n_background_inhibition'] != 0
 
+        ):
+            # For changing connection weight of background input according to calcium level
             try:
                 ca = value_extractor(self.physio_config_df, "calcium_concentration")
             except ValueError:

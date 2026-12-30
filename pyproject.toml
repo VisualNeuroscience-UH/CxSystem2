@@ -41,8 +41,8 @@ python = "^3.14"
 pyqt5 = "^5.15.11"
 
 [tool.poetry.group.compute.dependencies]
-brian2 = "2.10.1"
-brian2cuda = "^1.0b1"
+brian2 = ">=2.11.0,<2.12" # NOTE not necessarily compatible with brian2cuda
+#brian2cuda = "^1.0b1"
 matplotlib = "*"
 numpy = "*"
 pandas = "*"
