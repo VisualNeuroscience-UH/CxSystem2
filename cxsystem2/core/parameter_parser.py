@@ -495,19 +495,13 @@ class SynapseParser:
         Method for assigning the spike timing dependent plasticity parameters to the customized_synapses() object.
 
         This contains all the information about the synaptic connection.
-        Following values are set in this method: eta_ltp, eta_ltd, Apre, Apost, tau_pre, tau_post, wght_max.
+        Following values are set in this method: eta_ltp, eta_ltd, au_pre, tau_post, wght_max.
         """
         self.output_namespace["eta_ltp"] = value_extractor(
             self.physio_config_df, "stdp_eta_ltp"
         )
         self.output_namespace["eta_ltd"] = value_extractor(
             self.physio_config_df, "stdp_eta_ltd"
-        )
-        self.output_namespace["Apre"] = value_extractor(
-            self.physio_config_df, "stdp_Apre"
-        )
-        self.output_namespace["Apost"] = value_extractor(
-            self.physio_config_df, "stdp_Apost"
         )
         self.output_namespace["taupre"] = value_extractor(
             self.physio_config_df, "stdp_taupre"
@@ -566,12 +560,6 @@ class SynapseParser:
         self.output_namespace["eta_ltd"] = value_extractor(
             self.physio_config_df, "deb_eta_ltd"
         )
-        self.output_namespace["Apre"] = value_extractor(
-            self.physio_config_df, "deb_Apre"
-        )
-        self.output_namespace["Apost"] = value_extractor(
-            self.physio_config_df, "deb_Apost"
-        )
 
         self.output_namespace["tau_x"] = value_extractor(
             self.physio_config_df, "deb_tau_x"
@@ -614,13 +602,6 @@ class SynapseParser:
         self.output_namespace["eta_ltd"] = value_extractor(
             self.physio_config_df, "mtSTDP_eta_ltd"
         )
-        self.output_namespace["Apre"] = value_extractor(
-            self.physio_config_df, "mtSTDP_Apre"
-        )
-        self.output_namespace["Apost"] = value_extractor(
-            self.physio_config_df, "mtSTDP_Apost"
-        )
-
         self.output_namespace["tau_pre"] = value_extractor(
             self.physio_config_df, "mtSTDP_tau_pre"
         )
@@ -653,13 +634,6 @@ class SynapseParser:
         self.output_namespace["eta_ltd"] = value_extractor(
             self.physio_config_df, "mtSTDP_eta_ltd"
         )
-        self.output_namespace["Apre"] = value_extractor(
-            self.physio_config_df, "mtSTDP_Apre"
-        )
-        self.output_namespace["Apost"] = value_extractor(
-            self.physio_config_df, "mtSTDP_Apost"
-        )
-
         self.output_namespace["tau_pre"] = value_extractor(
             self.physio_config_df, "mtSTDP_tau_pre"
         )

@@ -1008,18 +1008,20 @@ class SynapseReference:
 
         self.output_synapse["equation"] = b2.Equations("""
             wght : siemens
-            dapre/dt = -apre/taupre : siemens (event-driven) # r1 or x_moving_average_plus
-            dapost/dt = -apost/taupost : siemens (event-driven) # o1 or y_moving_average_minus
+            dapre/dt = -apre/taupre : 1 (event-driven) # r1 or x_moving_average_plus
+            dapost/dt = -apost/taupost : 1 (event-driven) # o1 or y_moving_average_minus
             """)
 
         self.output_synapse["pre_eq"] = f"""
-            {self.output_synapse["receptor"]             + self.output_synapse["post_comp_name"]             + "_post"}+=wght
-            apre += Apre
-            wght -= eta_ltd * apost
+            {self.output_synapse["receptor"]             
+            + self.output_synapse["post_comp_name"]             
+            + "_post"}+=wght
+            apre += 1
+            wght -= eta_ltd * apost * nS
             """
         self.output_synapse["post_eq"] = """
-            apost += Apost
-            wght += eta_ltp * apre
+            apost += 1
+            wght += eta_ltp * apre * nS
             """
 
     def Vogels(self) -> None:
@@ -1034,7 +1036,9 @@ class SynapseReference:
             """)
 
         self.output_synapse["pre_eq"] = f"""
-            {self.output_synapse["receptor"]             + self.output_synapse["post_comp_name"]             + "_post"}+=wght
+            {self.output_synapse["receptor"]             
+            + self.output_synapse["post_comp_name"]             
+            + "_post"}+=wght
             apre += 1
             wght += eta * (apost - alpha) * nS
             wght = clip(wght, 0 * siemens, wght_max)
@@ -1051,26 +1055,29 @@ class SynapseReference:
         """
 
         self.output_synapse["equation"] = b2.Equations("""
-            dwght/dt = -wght/tau_wght : siemens (clock-driven)    
-            dx_dirac/dt = -x_dirac/tau_x : 1  (clock-driven) # apre
-            dy_dirac/dt = -y_dirac/tau_y : 1  (clock-driven) # apost
-            
-            dx_avg/dt = (x_dirac - x_avg)/tau_x_avg : 1 (clock-driven)
-            dy_avg/dt = (y_dirac - y_avg)/tau_y_avg : 1 (clock-driven)
-            dahomeo/dt = (y_dirac * y_dirac - ahomeo)/tauhomeo : 1 (clock-driven)
+            dwght/dt = -wght/tau_wght : siemens (event-driven) # slow weight decay
+
+            dapre/dt = -apre/tau_x : 1  (event-driven) # apre
+            dapost/dt = -apost/tau_y : 1  (event-driven) # apost
+            dy_sq/dt   = -2*y_sq/tau_y : 1   (event-driven) # apost**2, tracked exactly
+
+            dx_avg/dt = (apre - x_avg)/tau_x_avg : 1 (event-driven)
+            dy_avg/dt = (apost - y_avg)/tau_y_avg : 1 (event-driven)
+            dahomeo/dt = (y_sq - ahomeo)/tauhomeo : 1 (event-driven)
             """)
 
         self.output_synapse["pre_eq"] = f"""
-            {self.output_synapse["receptor"]             + self.output_synapse["post_comp_name"]             + "_post"}+=wght
-            wght -= eta_ltd * ahomeo * x_dirac * y_avg * nS
-            x_dirac += Apre
+            {self.output_synapse["receptor"]             
+            + self.output_synapse["post_comp_name"]             
+            + "_post"}+=wght
+            wght -= eta_ltd * ahomeo * apre * y_avg * nS
+            apre += 1
             wght = clip(wght, 0*nS, wght_max)
             """
-        self.output_synapse[
-            "post_eq"
-        ] = """
-            wght += eta_ltp * y_dirac * y_avg * x_avg * nS
-            y_dirac += Apost
+        self.output_synapse["post_eq"] = """
+            wght += eta_ltp * apost * y_avg * x_avg * nS
+            apost += 1
+            y_sq = apost**2          # must appear AFTER apost is updated
             wght = clip(wght, 0*nS, wght_max)
             """
 
@@ -1082,26 +1089,28 @@ class SynapseReference:
         self.output_synapse["equation"] = b2.Equations(
             """
             wght : siemens   
-            dpre_trace/dt = -pre_trace/tau_pre : 1  (event-driven) # apre
-            dpost_trace/dt = -post_trace/tau_post : 1  (event-driven) # apost
-            dpost_trace_slow/dt = -post_trace_slow/tau_post_slow : 1 (event-driven)
+            dapre/dt = -apre/tau_pre : 1  (event-driven) # apre
+            dapost/dt = -apost/tau_post : 1  (event-driven) # apost
+            dapost_slow/dt = -apost_slow/tau_post_slow : 1 (event-driven)
             """
         )
 
         self.output_synapse["pre_eq"] = (
             f"""
-            {self.output_synapse["receptor"] + self.output_synapse["post_comp_name"] + "_post"} += wght
-            wght -= eta_ltd * post_trace * nS
-            pre_trace += Apre
+            {self.output_synapse["receptor"] 
+            + self.output_synapse["post_comp_name"] 
+            + "_post"} += wght
+            wght -= eta_ltd * apost * nS
+            apre += 1
             wght = clip(wght, 0*nS, wght_max)
             """
         )
         self.output_synapse[
             "post_eq"
         ] = """
-            wght += eta_ltp * pre_trace * post_trace_slow * nS
-            post_trace += Apost 
-            post_trace_slow += Apost
+            wght += eta_ltp * apre * apost_slow * nS
+            apost += 1 
+            apost_slow += 1
             wght = clip(wght, 0*nS, wght_max)
             """
 
@@ -1114,28 +1123,30 @@ class SynapseReference:
 
             """
             wght : siemens
-            dpre_trace/dt = -pre_trace/tau_pre : 1  (event-driven) # apre
-            dpost_trace/dt = -post_trace/tau_post : 1  (event-driven) # apost
-            dpost_trace_slow/dt = -post_trace_slow/tau_post_slow : 1 (event-driven)
+            dapre/dt = -apre/tau_pre : 1  (event-driven) # apre
+            dapost/dt = -apost/tau_post : 1  (event-driven) # apost
+            dapost_slow/dt = -apost_slow/tau_post_slow : 1 (event-driven)
             """
         )
 
         self.output_synapse["pre_eq"] = (
             f"""
-            {self.output_synapse["receptor"] + self.output_synapse["post_comp_name"] + "_post"}+=wght
-            wght -= eta_ltd * post_trace * nS
-            pre_trace += Apre
+            {self.output_synapse["receptor"] 
+            + self.output_synapse["post_comp_name"] 
+            + "_post"}+=wght
+            wght -= eta_ltd * apost * nS
+            apre += 1
             wght = clip(wght, 0*nS, wght_max)
             """
         )
         self.output_synapse[
             "post_eq"
         ] = """
-            wght += eta_ltp * pre_trace * post_trace_slow * nS
+            wght += eta_ltp * apre * apost_slow * nS
             wght -= delta_fb * wght * (ca_post - ca_target_post)
             wght -= gamma_fb * wght * h_homeo_post
-            post_trace += Apost
-            post_trace_slow += Apost
+            apost += 1
+            apost_slow += 1
             wght = clip(wght, 0*nS, wght_max)
             """
 
