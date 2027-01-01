@@ -509,12 +509,20 @@ class SynapseParser:
         self.output_namespace["taupost"] = value_extractor(
             self.physio_config_df, "stdp_taupost"
         )
+        self.output_namespace["Apre"] = value_extractor(
+            self.physio_config_df, "stdp_Apre"
+        )
+        self.output_namespace["Apost"] = value_extractor(
+            self.physio_config_df, "stdp_Apost"
+        )
+
          
         mean_wght = self._get_initial_wght("stdp_wght_init")
 
         self.output_namespace["wght_max"] = value_extractor(
             self.physio_config_df, "stdp_wght_max"
         )
+        self.output_namespace["wght_min"] = 0 * siemens
 
         self.output_namespace["wght_init"] = value_extractor(
             self.physio_config_df, "stdp_wght_init"
@@ -541,6 +549,7 @@ class SynapseParser:
         self.output_namespace["wght_max"] = value_extractor(
             self.physio_config_df, "vog_wght_max"
         )
+        self.output_namespace["wght_min"] = 0 * siemens
 
         _alpha = value_extractor(self.physio_config_df, "vog_alpha")
         self.output_namespace["alpha"] = (
@@ -587,6 +596,7 @@ class SynapseParser:
         self.output_namespace["wght_max"] = value_extractor(
             self.physio_config_df, "deb_wght_max"
         )
+        self.output_namespace["wght_min"] = 0 * siemens
 
         mean_delay = self._get_mean_delay()
         self.output_namespace["delay"] = self._mean_to_rand_delay(mean_delay)
@@ -619,6 +629,7 @@ class SynapseParser:
         self.output_namespace["wght_max"] = value_extractor(
             self.physio_config_df, "mtSTDP_wght_max"
         )
+        self.output_namespace["wght_min"] = 0 * siemens
 
         mean_delay = self._get_mean_delay()
         self.output_namespace["delay"] = self._mean_to_rand_delay(mean_delay)
@@ -626,7 +637,7 @@ class SynapseParser:
     def mtSTDP_homeo(self) -> None:
         """
         The method for assigning the plasticity from Pfister_2006_JNeurosci synaptic 
-        connection following Ruslim_2025_PLoSCB parameters to the customized_synapses() object.
+        connection following Ruslim_2025_PLoSCB parameters and Turrigiano-style unit-wise synaptic scaling.
         """
         self.output_namespace["eta_ltp"] = value_extractor(
             self.physio_config_df, "mtSTDP_eta_ltp"
@@ -661,6 +672,7 @@ class SynapseParser:
         self.output_namespace["wght_max"] = value_extractor(
             self.physio_config_df, "mtSTDP_wght_max"
         )
+        self.output_namespace["wght_min"] = 0 * siemens
 
         mean_delay = self._get_mean_delay()
         self.output_namespace["delay"] = self._mean_to_rand_delay(mean_delay)

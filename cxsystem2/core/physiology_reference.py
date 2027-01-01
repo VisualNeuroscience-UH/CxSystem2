@@ -1016,12 +1016,14 @@ class SynapseReference:
             {self.output_synapse["receptor"]             
             + self.output_synapse["post_comp_name"]             
             + "_post"}+=wght
-            apre += 1
-            wght -= eta_ltd * apost * nS
+            apre += Apre
+            wght += eta_ltd * apost * nS
+            wght = clip(wght, wght_min, wght_max)
             """
         self.output_synapse["post_eq"] = """
-            apost += 1
+            apost += Apost
             wght += eta_ltp * apre * nS
+            wght = clip(wght, wght_min, wght_max)
             """
 
     def Vogels(self) -> None:
@@ -1041,12 +1043,12 @@ class SynapseReference:
             + "_post"}+=wght
             apre += 1
             wght += eta * (apost - alpha) * nS
-            wght = clip(wght, 0 * siemens, wght_max)
+            wght = clip(wght, wght_min, wght_max)
             """
         self.output_synapse["post_eq"] = """
             apost += 1
             wght += eta * apre * nS
-            wght = clip(wght, 0 * siemens, wght_max)
+            wght = clip(wght, wght_min, wght_max)
             """
 
     def deBrito(self) -> None:
@@ -1072,13 +1074,15 @@ class SynapseReference:
             + "_post"}+=wght
             wght -= eta_ltd * ahomeo * apre * y_avg * nS
             apre += 1
-            wght = clip(wght, 0*nS, wght_max)
+            wght = clip(wght, wght_min, wght_max)
             """
+        
+        # y_sq update must appear AFTER apost is updated
         self.output_synapse["post_eq"] = """
             wght += eta_ltp * apost * y_avg * x_avg * nS
             apost += 1
-            y_sq = apost**2          # must appear AFTER apost is updated
-            wght = clip(wght, 0*nS, wght_max)
+            y_sq = apost**2          
+            wght = clip(wght, wght_min, wght_max)
             """
 
     def mtSTDP(self) -> None:
@@ -1102,7 +1106,7 @@ class SynapseReference:
             + "_post"} += wght
             wght -= eta_ltd * apost * nS
             apre += 1
-            wght = clip(wght, 0*nS, wght_max)
+            wght = clip(wght, wght_min, wght_max)
             """
         )
         self.output_synapse[
@@ -1111,7 +1115,7 @@ class SynapseReference:
             wght += eta_ltp * apre * apost_slow * nS
             apost += 1 
             apost_slow += 1
-            wght = clip(wght, 0*nS, wght_max)
+            wght = clip(wght, wght_min, wght_max)
             """
 
     def mtSTDP_homeo(self) -> None:
@@ -1136,7 +1140,7 @@ class SynapseReference:
             + "_post"}+=wght
             wght -= eta_ltd * apost * nS
             apre += 1
-            wght = clip(wght, 0*nS, wght_max)
+            wght = clip(wght, wght_min, wght_max)
             """
         )
         self.output_synapse[
@@ -1147,7 +1151,7 @@ class SynapseReference:
             wght -= gamma_fb * wght * h_homeo_post
             apost += 1
             apost_slow += 1
-            wght = clip(wght, 0*nS, wght_max)
+            wght = clip(wght, wght_min, wght_max)
             """
 
     def Fixed_rand_wght(self) -> None:
