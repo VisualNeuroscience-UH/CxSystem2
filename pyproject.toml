@@ -9,7 +9,7 @@ homepage = "https://github.com/VisualNeuroscience-UH/CxSystem2"
 repository = "https://github.com/VisualNeuroscience-UH/CxSystem2"
 documentation = "https://cxsystem2.readthedocs.io/en/latest/"
 
-include = ["tests/**/*.py", "tests/**/*.csv", "tests/**/*.json", "tests/**/*.gz", "cxsystem2/**/*", "cxsystem2/gui/cx_gui/**/*.css", "cxsystem2/gui/cx_gui/**/*.js", "cxsystem2/gui/cx_gui/**/*.html", "cxsystem2/gui/cx_gui/**/*.json"]
+include = ["tests/**/*.py", "tests/**/*.csv", "tests/**/*.json", "tests/**/*.gz", "cxsystem2/**/*"]
 exclude = ["**/__pycache__", "**/*.pyc", "**/*.pyo"]
 
 classifiers = [
@@ -38,7 +38,6 @@ classifiers = [
 
 [tool.poetry.dependencies]
 python = "^3.14"
-pyqt5 = "^5.15.11"
 zstandard = "^0.26.0"
 
 [tool.poetry.group.compute.dependencies]
